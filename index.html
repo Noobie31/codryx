@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="CORDYX — The Nervous System of Intelligent Infrastructure. Connecting the physical world to autonomous AI.">
+<meta property="og:title" content="CORDYX — Autonomous Intelligence Layer">
+<meta property="og:description" content="Sensors as nerve endings. Data as neural signals. AI as the brain.">
+<meta property="og:type" content="website">
+<title>CORDYX — The Nervous System of Intelligent Infrastructure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   RESET & ROOT
+═══════════════════════════════════════════ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --c: #00f5ff;
+  --v: #7b2fff;
+  --c2: rgba(0,245,255,0.12);
+  --v2: rgba(123,47,255,0.12);
+  --w: #e8f0f8;
+  --w2: rgba(232,240,248,0.5);
+  --w3: rgba(232,240,248,0.3);
+  --w4: rgba(232,240,248,0.12);
+  --bg: #020508;
+  --bg2: rgba(8,14,24,0.92);
+  --border: rgba(0,245,255,0.1);
+  --border-v: rgba(123,47,255,0.15);
+}
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  background: var(--bg);
+  color: var(--w);
+  font-family: 'Rajdhani', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════
+   CURSOR
+═══════════════════════════════════════════ */
+#cur {
+  width: 10px; height: 10px;
+  border: 1.5px solid var(--c);
+  border-radius: 50%;
+  position: fixed; pointer-events: none;
+  z-index: 10000; transform: translate(-50%,-50%);
+  transition: width .2s, height .2s, border-color .2s, background .2s;
+  mix-blend-mode: screen;
+}
+#cur2 {
+  width: 32px; height: 32px;
+  border: 0.5px solid rgba(0,245,255,0.2);
+  border-radius: 50%;
+  position: fixed; pointer-events: none;
+  z-index: 9999; transform: translate(-50%,-50%);
+  transition: left .1s ease, top .1s ease;
+}
+body.hovering #cur { width: 20px; height: 20px; border-color: var(--v); background: rgba(123,47,255,0.15); }
+
+/* ═══════════════════════════════════════════
+   GLOBAL CANVAS
+═══════════════════════════════════════════ */
+#bg-canvas { position: fixed; inset: 0; z-index: 0; display: block; }
+.vignette {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, transparent 25%, rgba(2,5,8,0.65) 100%);
+}
+.scanlines {
+  position: fixed; inset: 0; z-index: 2; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.035) 2px, rgba(0,0,0,0.035) 4px);
+}
+
+/* ═══════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 1.4rem 3.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(180deg, rgba(2,5,8,0.97) 0%, transparent 100%);
+  border-bottom: 0.5px solid rgba(0,245,255,0.04);
+  backdrop-filter: blur(2px);
+}
+.nav-logo {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.1rem; font-weight: 900; letter-spacing: 0.35em;
+  text-decoration: none; color: var(--w);
+}
+.nav-logo span { background: linear-gradient(90deg, var(--c), var(--v)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.nav-links { display: flex; align-items: center; gap: 2.5rem; list-style: none; }
+.nav-links a {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px; letter-spacing: 2px; color: var(--w3);
+  text-decoration: none; text-transform: uppercase;
+  transition: color 0.3s;
+}
+.nav-links a:hover { color: var(--c); }
+.nav-cta {
+  font-family: 'Orbitron', monospace; font-size: 9px; font-weight: 700;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  padding: 9px 22px; border: 1px solid var(--c);
+  color: var(--c); background: transparent; cursor: none;
+  transition: background 0.3s, color 0.3s;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+.nav-cta:hover { background: var(--c); color: #000; }
+.nav-live { display: flex; align-items: center; gap: 6px; font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 2px; color: rgba(0,245,255,0.45); }
+.live-dot { width: 5px; height: 5px; background: var(--c); border-radius: 50%; animation: pulse-dot 1.6s infinite; }
+@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.2;transform:scale(.6);} }
+
+/* ═══════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════ */
+.hero {
+  position: relative; z-index: 10;
+  height: 100vh; min-height: 700px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 6rem 2rem 10rem;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 0.5px solid rgba(0,245,255,0.25); background: rgba(0,245,255,0.04);
+  padding: 6px 18px; border-radius: 20px;
+  font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 3px; color: rgba(0,245,255,0.7);
+  margin-bottom: 2.5rem;
+  opacity: 0; animation: fadeUp 1s 0.4s forwards;
+}
+.hero h1 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(5rem, 14vw, 13rem);
+  font-weight: 900; letter-spacing: 0.2em; line-height: 1;
+  background: linear-gradient(135deg, #ffffff 0%, var(--c) 45%, var(--v) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  filter: drop-shadow(0 0 100px rgba(0,245,255,0.2));
+  opacity: 0; animation: fadeUp 1.2s 0.7s forwards;
+}
+.hero-sub {
+  font-family: 'Rajdhani', sans-serif; font-size: clamp(0.95rem, 2vw, 1.35rem);
+  font-weight: 300; letter-spacing: 0.2em; color: var(--w2);
+  text-transform: uppercase; margin-top: 1.5rem;
+  opacity: 0; animation: fadeUp 1s 1.0s forwards;
+}
+.hero-desc {
+  font-size: clamp(0.9rem, 1.4vw, 1.05rem); color: rgba(232,240,248,0.35);
+  margin-top: 0.8rem; max-width: 480px; letter-spacing: 0.04em;
+  opacity: 0; animation: fadeUp 1s 1.3s forwards;
+}
+.hero-cta {
+  display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center;
+  margin-top: 3rem;
+  opacity: 0; animation: fadeUp 1s 1.6s forwards;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: 'Orbitron', monospace; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  padding: 14px 34px; cursor: none;
+  position: relative; overflow: hidden;
+  transition: color 0.3s;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+}
+.btn-primary { border: 1px solid var(--c); color: var(--c); background: transparent; }
+.btn-primary::before { content: ''; position: absolute; inset: 0; background: var(--c); transform: translateX(-105%); transition: transform 0.4s ease; }
+.btn-primary:hover::before { transform: translateX(0); }
+.btn-primary:hover { color: #000; }
+.btn-ghost { border: 1px solid rgba(255,255,255,0.1); color: var(--w3); background: transparent; }
+.btn-ghost:hover { border-color: rgba(123,47,255,0.5); color: var(--v); }
+.btn-v { border: 1px solid var(--v); color: var(--v); background: transparent; }
+.btn-v::before { content: ''; position: absolute; inset: 0; background: var(--v); transform: translateX(-105%); transition: transform 0.4s ease; }
+.btn-v:hover::before { transform: translateX(0); }
+.btn-v:hover { color: #fff; }
+
+/* HERO STATS */
+.hero-stats {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  display: flex; justify-content: center; flex-wrap: wrap;
+  background: rgba(2,5,8,0.88); backdrop-filter: blur(24px);
+  border-top: 0.5px solid rgba(0,245,255,0.07);
+  opacity: 0; animation: fadeIn 1s 2.2s forwards;
+}
+.hstat {
+  flex: 1; min-width: 150px; max-width: 220px;
+  padding: 1.2rem 2rem;
+  border-right: 0.5px solid rgba(0,245,255,0.06);
+}
+.hstat:last-child { border-right: none; }
+.hstat-val {
+  font-family: 'Orbitron', monospace; font-size: 1.8rem; font-weight: 700;
+  background: linear-gradient(90deg, var(--c), var(--v));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hstat-label { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(232,240,248,0.28); margin-top: 3px; }
+
+/* SCROLL HINT */
+.scroll-hint {
+  position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: 0; animation: fadeIn 1s 2.6s forwards;
+}
+.scroll-line { width: 1px; height: 55px; background: linear-gradient(to bottom, transparent, var(--c)); animation: scroll-anim 2s infinite; }
+@keyframes scroll-anim {
+  0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+  50% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+.scroll-text { font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 4px; color: rgba(0,245,255,0.3); }
+
+/* ═══════════════════════════════════════════
+   SECTION SHARED
+═══════════════════════════════════════════ */
+section { position: relative; z-index: 10; }
+.section-wrap { max-width: 1280px; margin: 0 auto; padding: 7rem 4rem; }
+.section-tag { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 4px; color: rgba(0,245,255,0.55); text-transform: uppercase; margin-bottom: 1rem; }
+.section-h { font-family: 'Orbitron', monospace; font-size: clamp(1.7rem, 3.5vw, 3rem); font-weight: 700; line-height: 1.1; margin-bottom: 0.8rem; }
+.section-h span { background: linear-gradient(90deg, var(--c), var(--v)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.section-sub { font-size: 1rem; color: rgba(232,240,248,0.4); max-width: 560px; line-height: 1.8; font-weight: 300; }
+
+/* reveal on scroll */
+.reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* ═══════════════════════════════════════════
+   INTRO STRIP
+═══════════════════════════════════════════ */
+.intro-strip {
+  background: rgba(0,245,255,0.03);
+  border-top: 0.5px solid rgba(0,245,255,0.08);
+  border-bottom: 0.5px solid rgba(0,245,255,0.08);
+  overflow: hidden;
+}
+.intro-strip-inner {
+  max-width: 1280px; margin: 0 auto; padding: 4.5rem 4rem;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+}
+.intro-big {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1.4rem, 3vw, 2.6rem); font-weight: 900;
+  line-height: 1.15; letter-spacing: 0.05em;
+}
+.intro-big em { font-style: normal; background: linear-gradient(90deg,var(--c),var(--v)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.intro-body { font-size: 1.05rem; color: rgba(232,240,248,0.45); line-height: 1.85; font-weight: 300; }
+.intro-body strong { color: rgba(232,240,248,0.75); font-weight: 600; }
+
+/* ═══════════════════════════════════════════
+   NERVE CARDS
+═══════════════════════════════════════════ */
+.nerve-section { background: linear-gradient(180deg, transparent, rgba(0,245,255,0.015), transparent); }
+.nerve-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 1px; background: rgba(0,245,255,0.06);
+  border: 0.5px solid rgba(0,245,255,0.09);
+  margin-top: 4rem;
+}
+.nerve-card {
+  background: rgba(2,5,8,0.97); padding: 2.5rem;
+  position: relative; overflow: hidden;
+  transition: background 0.4s;
+}
+.nerve-card:hover { background: rgba(0,245,255,0.02); }
+.nerve-card::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--c), transparent);
+  transform: scaleX(0); transition: transform 0.6s ease;
+}
+.nerve-card:hover::after { transform: scaleX(1); }
+.nc-anim { width: 100%; height: 120px; display: block; margin-bottom: 1.6rem; border: 0.5px solid rgba(0,245,255,0.06); }
+.nc-num { font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 3px; color: rgba(0,245,255,0.3); margin-bottom: 0.8rem; }
+.nc-title { font-family: 'Orbitron', monospace; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 0.8rem; }
+.nc-desc { font-size: 0.88rem; color: rgba(232,240,248,0.4); line-height: 1.8; font-weight: 300; }
+.nc-metric { margin-top: 1.5rem; padding-top: 1.2rem; border-top: 0.5px solid rgba(0,245,255,0.07); display: flex; align-items: baseline; gap: 0.6rem; }
+.nc-val { font-family: 'Orbitron', monospace; font-size: 1.5rem; font-weight: 700; color: var(--c); }
+.nc-lbl { font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(232,240,248,0.3); }
+
+/* ═══════════════════════════════════════════
+   HOW IT WORKS
+═══════════════════════════════════════════ */
+.hiw-section { border-top: 0.5px solid rgba(0,245,255,0.05); }
+.hiw-flow { margin-top: 4rem; display: flex; flex-direction: column; position: relative; }
+.hiw-flow::before {
+  content: ''; position: absolute; left: 47px; top: 80px; bottom: 80px; width: 1px;
+  background: linear-gradient(180deg, rgba(0,245,255,0.3), rgba(123,47,255,0.3), rgba(0,245,255,0.05));
+}
+.hiw-step {
+  display: flex; gap: 3rem; align-items: flex-start; padding: 2.8rem 0;
+  border-bottom: 0.5px solid rgba(0,245,255,0.04); position: relative;
+}
+.hiw-step:last-child { border-bottom: none; }
+.step-icon { width: 95px; height: 95px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+.step-icon canvas { width: 95px; height: 95px; }
+.step-body { flex: 1; padding-top: 0.6rem; }
+.step-num { font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 3px; color: rgba(0,245,255,0.4); margin-bottom: 0.5rem; }
+.step-title { font-family: 'Orbitron', monospace; font-size: 1.25rem; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 0.8rem; }
+.step-desc { font-size: 0.96rem; color: rgba(232,240,248,0.42); line-height: 1.85; font-weight: 300; max-width: 640px; }
+.step-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1.2rem; }
+.tag { font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 2px; padding: 4px 10px; border: 0.5px solid rgba(0,245,255,0.2); color: rgba(0,245,255,0.5); background: rgba(0,245,255,0.03); }
+
+/* ═══════════════════════════════════════════
+   BRAIN SECTION
+═══════════════════════════════════════════ */
+.brain-section { background: linear-gradient(180deg, transparent, rgba(123,47,255,0.025), transparent); }
+.brain-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+.brain-canvas-wrap { position: relative; }
+#brain-canvas { width: 100%; max-width: 520px; display: block; }
+.brain-label {
+  position: absolute; background: rgba(2,5,8,0.92); border: 0.5px solid rgba(0,245,255,0.2);
+  padding: 6px 12px; font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 2px; color: var(--c);
+  line-height: 1.5; white-space: nowrap;
+}
+.brain-label::before { content: ''; position: absolute; height: 0.5px; background: rgba(0,245,255,0.35); top: 50%; }
+.bl-a { top: 20%; left: 2%; }.bl-a::before { right: -22px; width: 20px; }
+.bl-b { top: 45%; right: 0%; }.bl-b::before { left: -20px; width: 20px; }
+.bl-c { bottom: 22%; left: 12%; }.bl-c::before { right: -22px; width: 20px; }
+.brain-feats { display: flex; flex-direction: column; gap: 1.5rem; }
+.brain-feat {
+  padding: 1.6rem; border: 0.5px solid rgba(123,47,255,0.14);
+  background: rgba(123,47,255,0.03); transition: border-color 0.3s, background 0.3s;
+}
+.brain-feat:hover { border-color: rgba(123,47,255,0.4); background: rgba(123,47,255,0.06); }
+.bf-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.7rem; }
+.bf-icon { width: 34px; height: 34px; border: 0.5px solid rgba(123,47,255,0.4); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.bf-title { font-family: 'Orbitron', monospace; font-size: 0.88rem; font-weight: 700; letter-spacing: 0.08em; }
+.bf-desc { font-size: 0.88rem; color: rgba(232,240,248,0.4); line-height: 1.75; font-weight: 300; }
+
+/* ═══════════════════════════════════════════
+   DATA STREAM
+═══════════════════════════════════════════ */
+.stream-section {
+  border-top: 0.5px solid rgba(0,245,255,0.06);
+  border-bottom: 0.5px solid rgba(0,245,255,0.06);
+}
+#stream-canvas { width: 100%; height: 200px; display: block; margin: 2.5rem 0; }
+.stream-meta { display: grid; grid-template-columns: repeat(4,1fr); gap: 2rem; }
+.sm-item { display: flex; flex-direction: column; gap: 0.5rem; }
+.sm-lbl { font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 2px; color: rgba(232,240,248,0.3); text-transform: uppercase; }
+.sm-bar { height: 2px; background: rgba(255,255,255,0.05); position: relative; overflow: hidden; margin: 2px 0; }
+.sm-fill { height: 100%; position: absolute; left: 0; top: 0; }
+.sm-fill-c { background: var(--c); }
+.sm-fill-v { background: var(--v); }
+.sm-val { font-family: 'Orbitron', monospace; font-size: 1rem; font-weight: 700; }
+.sm-val-c { color: var(--c); }
+.sm-val-v { color: var(--v); }
+
+/* ═══════════════════════════════════════════
+   USE CASES
+═══════════════════════════════════════════ */
+.uc-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.5rem; margin-top: 3.5rem; }
+.uc-card {
+  border: 0.5px solid rgba(255,255,255,0.06); background: rgba(10,18,28,0.5);
+  padding: 2.2rem; position: relative; overflow: hidden;
+  transition: border-color 0.3s;
+}
+.uc-card:hover { border-color: rgba(0,245,255,0.18); }
+.uc-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--c), var(--v), transparent);
+  opacity: 0; transition: opacity 0.4s;
+}
+.uc-card:hover::before { opacity: 1; }
+.uc-ind { font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 3px; color: rgba(0,245,255,0.4); margin-bottom: 1rem; text-transform: uppercase; }
+.uc-name { font-family: 'Orbitron', monospace; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.9rem; }
+.uc-desc { font-size: 0.9rem; color: rgba(232,240,248,0.42); line-height: 1.8; font-weight: 300; }
+.uc-stats { display: flex; gap: 2rem; margin-top: 1.5rem; padding-top: 1.2rem; border-top: 0.5px solid rgba(255,255,255,0.05); }
+.uc-s-val { font-family: 'Orbitron', monospace; font-size: 1.2rem; font-weight: 700; background: linear-gradient(90deg,var(--c),var(--v)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.uc-s-lbl { font-size: 0.65rem; letter-spacing: 0.1em; color: rgba(232,240,248,0.3); text-transform: uppercase; }
+
+/* ═══════════════════════════════════════════
+   TECH SPECS
+═══════════════════════════════════════════ */
+.specs-section { background: rgba(0,245,255,0.015); }
+.specs-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: rgba(0,245,255,0.05); border: 0.5px solid rgba(0,245,255,0.08); margin-top: 3.5rem; }
+.spec-item { background: rgba(2,5,8,0.97); padding: 2rem; }
+.spec-cat { font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 3px; color: rgba(0,245,255,0.35); margin-bottom: 0.6rem; text-transform: uppercase; }
+.spec-name { font-family: 'Orbitron', monospace; font-size: 0.85rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: 0.06em; }
+.spec-val { font-size: 0.88rem; color: rgba(232,240,248,0.45); font-family: 'Share Tech Mono', monospace; font-size: 0.82rem; }
+
+/* ═══════════════════════════════════════════
+   MANIFESTO
+═══════════════════════════════════════════ */
+.manifesto { padding: 8rem 4rem; text-align: center; overflow: hidden; }
+.m-line {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(2rem, 6.5vw, 7rem); font-weight: 900; line-height: 1.05;
+  color: rgba(232,240,248,0.05); transition: color 0.5s, text-shadow 0.5s;
+  cursor: default; user-select: none; letter-spacing: 0.04em;
+}
+.m-line:hover { color: var(--w); text-shadow: 0 0 100px rgba(0,245,255,0.2); }
+.m-accent { background: linear-gradient(90deg,var(--c),var(--v)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; opacity: 0.1; }
+.m-accent:hover { opacity: 1; }
+
+/* ═══════════════════════════════════════════
+   CTA SECTION
+═══════════════════════════════════════════ */
+.cta-section { border-top: 0.5px solid rgba(0,245,255,0.06); }
+.cta-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; max-width: 1280px; margin: 0 auto; padding: 7rem 4rem; }
+.cta-h { font-family: 'Orbitron', monospace; font-size: clamp(2rem, 4vw, 3.8rem); font-weight: 900; letter-spacing: 0.07em; line-height: 1.1; margin-bottom: 1.2rem; }
+.cta-h span { background: linear-gradient(90deg,var(--c),var(--v)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.cta-desc { font-size: 1rem; color: rgba(232,240,248,0.4); line-height: 1.8; font-weight: 300; margin-bottom: 2.5rem; }
+.cta-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+.terminal {
+  background: rgba(0,245,255,0.03); border: 0.5px solid rgba(0,245,255,0.2);
+  padding: 1.8rem 2rem; font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--c);
+}
+.term-bar { display: flex; gap: 6px; margin-bottom: 1rem; }
+.term-dot { width: 8px; height: 8px; border-radius: 50%; }
+.term-dot-r { background: rgba(255,80,80,0.5); }
+.term-dot-y { background: rgba(255,200,60,0.5); }
+.term-dot-g { background: rgba(60,220,80,0.5); }
+.term-line { margin-bottom: 0.4rem; opacity: 0.7; }
+.term-line.dim { opacity: 0.35; }
+.term-cursor { animation: t-blink 1s infinite; }
+@keyframes t-blink { 0%,49%{opacity:1;}50%,100%{opacity:0;} }
+.term-active { color: rgba(232,240,248,0.9); }
+.term-comment { color: rgba(0,245,255,0.35); }
+.term-string { color: rgba(123,47,255,0.9); }
+.term-number { color: rgba(0,245,255,0.8); }
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer {
+  position: relative; z-index: 10;
+  padding: 2.5rem 4rem;
+  border-top: 0.5px solid rgba(255,255,255,0.05);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+}
+.foot-logo { font-family: 'Orbitron', monospace; font-size: 1rem; font-weight: 900; letter-spacing: 0.35em; background: linear-gradient(90deg,var(--c),var(--v)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.foot-links { display: flex; gap: 2rem; }
+.foot-links a { font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 2px; color: rgba(232,240,248,0.25); text-decoration: none; text-transform: uppercase; transition: color 0.3s; }
+.foot-links a:hover { color: var(--c); }
+.foot-copy { font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 1px; color: rgba(232,240,248,0.15); }
+
+/* ═══════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════ */
+@keyframes fadeUp { from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);} }
+@keyframes fadeIn { from{opacity:0;}to{opacity:1;} }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .brain-inner, .intro-strip-inner, .cta-inner { grid-template-columns: 1fr; gap: 3rem; }
+  .nerve-grid, .specs-grid { grid-template-columns: 1fr; }
+  .uc-grid { grid-template-columns: 1fr; }
+  .hiw-flow::before { display: none; }
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .section-wrap { padding: 5rem 1.8rem; }
+  .manifesto { padding: 5rem 1.8rem; }
+  #brain-canvas { max-width: 100%; }
+  .stream-meta { grid-template-columns: repeat(2,1fr); }
+  .hero-stats { flex-wrap: wrap; }
+}
+@media (max-width: 600px) {
+  .hero h1 { letter-spacing: 0.1em; }
+  footer { flex-direction: column; text-align: center; padding: 2rem 1.5rem; }
+  .cta-inner { padding: 5rem 1.8rem; }
+  .stream-meta { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- Background canvas -->
+<canvas id="bg-canvas"></canvas>
+<div class="vignette"></div>
+<div class="scanlines"></div>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <a class="nav-logo" href="#">COR<span>DYX</span></a>
+  <ul class="nav-links">
+    <li><a href="#system">System</a></li>
+    <li><a href="#how">Protocol</a></li>
+    <li><a href="#brain">AI Core</a></li>
+    <li><a href="#industries">Industries</a></li>
+    <li><a href="#access">Access</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:1.5rem;">
+    <div class="nav-live"><div class="live-dot"></div>NEURAL NET LIVE</div>
+    <button class="nav-cta" onclick="document.getElementById('access').scrollIntoView({behavior:'smooth'})">Request Access</button>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero" id="hero">
+  <div class="hero-badge"><div class="live-dot"></div>Intelligence Layer v4.2 — Autonomous Systems Online</div>
+  <h1>CORDYX</h1>
+  <p class="hero-sub">The Nervous System of Intelligent Infrastructure</p>
+  <p class="hero-desc">We connect the physical world to autonomous AI — turning every sensor into a synapse, every data stream into thought, every edge into action.</p>
+  <div class="hero-cta">
+    <button class="btn btn-primary" onclick="document.getElementById('access').scrollIntoView({behavior:'smooth'})">Enter the Future →</button>
+    <button class="btn btn-ghost" onclick="document.getElementById('system').scrollIntoView({behavior:'smooth'})">View Architecture</button>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">SCROLL</span>
+  </div>
+  <div class="hero-stats">
+    <div class="hstat"><div class="hstat-val" id="c1">0</div><div class="hstat-label">Nerve Nodes Active</div></div>
+    <div class="hstat"><div class="hstat-val" id="c2">0</div><div class="hstat-label">Signals / Second</div></div>
+    <div class="hstat"><div class="hstat-val" id="c3">0</div><div class="hstat-label">Autonomous Decisions</div></div>
+    <div class="hstat"><div class="hstat-val" id="c4">0</div><div class="hstat-label">Edge Devices Synced</div></div>
+  </div>
+</section>
+
+<!-- ═══ INTRO STRIP ═══ -->
+<section class="intro-strip">
+  <div class="intro-strip-inner">
+    <div class="intro-big reveal">
+      The world runs on<br>
+      infrastructure that<br>
+      <em>cannot think.</em><br>
+      We built the brain.
+    </div>
+    <div class="intro-body reveal reveal-delay-1">
+      Every industrial plant, power grid, city system, and critical network in the world generates <strong>trillions of signals</strong> every second — and almost none of it is being heard.<br><br>
+      CORDYX is the intelligence layer that listens. A living digital nervous system that wraps your physical infrastructure, processes every signal, and drives autonomous decisions — without a human in the loop.<br><br>
+      <strong>Sensors as nerve endings. Data as neural signals. AI as the brain.</strong>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ NERVE SYSTEM ═══ -->
+<section class="nerve-section" id="system">
+  <div class="section-wrap">
+    <div class="section-tag reveal">// 01 — The Living Network</div>
+    <h2 class="section-h reveal">Sensors as <span>Nerve Endings</span></h2>
+    <p class="section-sub reveal">Just as the biological nervous system makes a living body self-aware, CORDYX makes physical infrastructure self-aware — feeling, transmitting, and acting on signals at machine speed.</p>
+    <div class="nerve-grid">
+      <div class="nerve-card reveal">
+        <canvas class="nc-anim" id="nc1"></canvas>
+        <div class="nc-num">01 // PERCEPTION LAYER</div>
+        <div class="nc-title">Distributed Nerve Endings</div>
+        <div class="nc-desc">Thousands of edge sensors embed across physical environments — industrial floors, pipelines, power grids, city blocks. Each fires like a biological nerve ending: detecting change, encoding it, and relaying the signal upstream in real time. The world becomes readable.</div>
+        <div class="nc-metric"><div class="nc-val">847K</div><div class="nc-lbl">Active Sensor Nodes Worldwide</div></div>
+      </div>
+      <div class="nerve-card reveal reveal-delay-1">
+        <canvas class="nc-anim" id="nc2"></canvas>
+        <div class="nc-num">02 // TRANSMISSION LAYER</div>
+        <div class="nc-title">Neural Signal Pathways</div>
+        <div class="nc-desc">Encrypted, zero-latency pathways carry raw sensor data the way axons carry action potentials — fast, intact, directional. CORDYX's signal fabric is the digital spine of your infrastructure. Millions of data streams route simultaneously without collision or delay.</div>
+        <div class="nc-metric"><div class="nc-val">3.2M/s</div><div class="nc-lbl">Concurrent Signal Streams</div></div>
+      </div>
+      <div class="nerve-card reveal reveal-delay-2">
+        <canvas class="nc-anim" id="nc3"></canvas>
+        <div class="nc-num">03 // EDGE COGNITION</div>
+        <div class="nc-title">Peripheral Nervous System</div>
+        <div class="nc-desc">Not every decision needs the central brain. Like the peripheral nervous system handling reflexes autonomously, CORDYX edge nodes perform real-time AI inference locally — responding in under 2ms before the signal ever reaches the core. Speed where it matters most.</div>
+        <div class="nc-metric"><div class="nc-val">&lt;2ms</div><div class="nc-lbl">Edge Decision Latency</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section class="hiw-section" id="how">
+  <div class="section-wrap">
+    <div class="section-tag reveal">// 02 — Signal Journey</div>
+    <h2 class="section-h reveal">From <span>Sensation to Decision</span></h2>
+    <p class="section-sub reveal">Trace the life of a single data point through the CORDYX nervous system — from physical event to autonomous action.</p>
+    <div class="hiw-flow">
+
+      <div class="hiw-step reveal">
+        <div class="step-icon"><canvas id="si1" width="95" height="95"></canvas></div>
+        <div class="step-body">
+          <div class="step-num">// STEP 01 — SENSATION</div>
+          <div class="step-title">The World Fires a Signal</div>
+          <div class="step-desc">A temperature spike in a turbine bearing. A micro-fracture vibration in a pipeline weld. A crowd density surge in a transit hub. The physical event triggers a CORDYX sensor — like a biological nerve ending detecting stimulus — and an action potential fires. In nanoseconds, the raw event is encoded and begins its journey toward the brain.</div>
+          <div class="step-tags"><span class="tag">THERMAL</span><span class="tag">PRESSURE</span><span class="tag">VIBRATION</span><span class="tag">ACOUSTIC</span><span class="tag">OPTICAL</span><span class="tag">CHEMICAL</span></div>
+        </div>
+      </div>
+
+      <div class="hiw-step reveal">
+        <div class="step-icon"><canvas id="si2" width="95" height="95"></canvas></div>
+        <div class="step-body">
+          <div class="step-num">// STEP 02 — TRANSMISSION</div>
+          <div class="step-title">Signals Travel the Spine</div>
+          <div class="step-desc">Data streams up through CORDYX's encrypted signal fabric — the digital equivalent of spinal cord pathways. Each packet is timestamped, integrity-checked, and priority-routed in real time. Millions of signals travel simultaneously. Nothing is lost. Nothing is delayed. The signal arrives at the brain exactly as it was sent.</div>
+          <div class="step-tags"><span class="tag">AES-256 ENCRYPTED</span><span class="tag">LOSSLESS</span><span class="tag">REAL-TIME</span><span class="tag">REDUNDANT PATHS</span></div>
+        </div>
+      </div>
+
+      <div class="hiw-step reveal">
+        <div class="step-icon"><canvas id="si3" width="95" height="95"></canvas></div>
+        <div class="step-body">
+          <div class="step-num">// STEP 03 — COGNITION</div>
+          <div class="step-title">The AI Brain Processes</div>
+          <div class="step-desc">The CORDYX AI Core receives the signal. Simultaneously cross-referencing thousands of other live inputs, historical baselines, and learned behavioral models, it pattern-matches and understands context — exactly as the cerebral cortex integrates sensory inputs from across the body. Within microseconds, it determines what the signal means, what it predicts, and what must happen next.</div>
+          <div class="step-tags"><span class="tag">MULTI-SIGNAL FUSION</span><span class="tag">CONTEXTUAL AI</span><span class="tag">ANOMALY DETECTION</span><span class="tag">PREDICTIVE MODELING</span></div>
+        </div>
+      </div>
+
+      <div class="hiw-step reveal">
+        <div class="step-icon"><canvas id="si4" width="95" height="95"></canvas></div>
+        <div class="step-body">
+          <div class="step-num">// STEP 04 — RESPONSE</div>
+          <div class="step-title">Autonomous Action Fires</div>
+          <div class="step-desc">Decision made. The AI Core issues instructions back through the network — autonomously shutting down a failing component, rerouting power through redundant paths, dispatching maintenance teams, or triggering fail-safes. No human in the loop. No approval delay. Infrastructure that thinks, decides, and acts — a brain commanding its body.</div>
+          <div class="step-tags"><span class="tag">ZERO HUMAN DELAY</span><span class="tag">SELF-HEALING</span><span class="tag">AUTONOMOUS DISPATCH</span><span class="tag">AUDIT LOGGED</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ BRAIN ═══ -->
+<section class="brain-section" id="brain">
+  <div class="section-wrap">
+    <div class="section-tag reveal">// 03 — The AI Core</div>
+    <div class="brain-inner">
+      <div class="brain-canvas-wrap reveal">
+        <canvas id="brain-canvas" width="520" height="520"></canvas>
+        <div class="brain-label bl-a">Decision Engine<br><span style="color:rgba(232,240,248,.35);font-size:7px;letter-spacing:1px;">PREFRONTAL CORTEX</span></div>
+        <div class="brain-label bl-b">Input Processing<br><span style="color:rgba(232,240,248,.35);font-size:7px;letter-spacing:1px;">SENSORY CORTEX</span></div>
+        <div class="brain-label bl-c">Pattern Memory<br><span style="color:rgba(232,240,248,.35);font-size:7px;letter-spacing:1px;">LIMBIC SYSTEM</span></div>
+      </div>
+      <div class="brain-feats reveal reveal-delay-1">
+        <div>
+          <h2 class="section-h">The AI<br><span>Brain Core</span></h2>
+          <p class="section-sub" style="margin-top:.8rem;margin-bottom:2rem;">CORDYX's central AI is architected as a brain — modular, parallel, and continuously learning. It processes millions of sensor signals simultaneously, finds patterns invisible to humans, and drives autonomous decisions without a single human intervention.</p>
+        </div>
+        <div class="brain-feat">
+          <div class="bf-head"><div class="bf-icon">⚡</div><div class="bf-title">Parallel Cortex Processing</div></div>
+          <div class="bf-desc">Like the brain's parallel cortical columns, CORDYX runs thousands of inference threads simultaneously — each specialized for a sensor type, environment class, or decision domain. No bottleneck. No single point of failure. Every signal is heard.</div>
+        </div>
+        <div class="brain-feat">
+          <div class="bf-head"><div class="bf-icon">🧬</div><div class="bf-title">Synaptic Memory & Learning</div></div>
+          <div class="bf-desc">Every decision CORDYX makes strengthens its model — analogous to long-term potentiation in biological synapses. The AI learns the unique behavioral fingerprint of your infrastructure and measurably improves accuracy over time, without manual retraining cycles.</div>
+        </div>
+        <div class="brain-feat">
+          <div class="bf-head"><div class="bf-icon">🔮</div><div class="bf-title">Predictive Cognition</div></div>
+          <div class="bf-desc">CORDYX anticipates failures before they occur. Anomaly signatures are detected 40–200 minutes before critical events manifest — giving autonomous systems time to intervene, reroute, or self-correct. Not reactive intelligence. Predictive intelligence.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DATA STREAM ═══ -->
+<section class="stream-section">
+  <div class="section-wrap">
+    <div class="section-tag reveal">// 04 — Live Signal Intelligence</div>
+    <h2 class="section-h reveal">Data <span>Flowing Now</span></h2>
+    <canvas id="stream-canvas"></canvas>
+    <div class="stream-meta">
+      <div class="sm-item reveal">
+        <div class="sm-lbl">Thermal Sensors</div>
+        <div class="sm-bar"><div class="sm-fill sm-fill-c" id="sb1" style="width:0%"></div></div>
+        <div class="sm-val sm-val-c">87% Active</div>
+      </div>
+      <div class="sm-item reveal reveal-delay-1">
+        <div class="sm-lbl">Pressure Arrays</div>
+        <div class="sm-bar"><div class="sm-fill sm-fill-v" id="sb2" style="width:0%"></div></div>
+        <div class="sm-val sm-val-v">94% Active</div>
+      </div>
+      <div class="sm-item reveal reveal-delay-2">
+        <div class="sm-lbl">Vision Nodes</div>
+        <div class="sm-bar"><div class="sm-fill sm-fill-c" id="sb3" style="width:0%"></div></div>
+        <div class="sm-val sm-val-c">72% Active</div>
+      </div>
+      <div class="sm-item reveal reveal-delay-3">
+        <div class="sm-lbl">Acoustic Arrays</div>
+        <div class="sm-bar"><div class="sm-fill sm-fill-v" id="sb4" style="width:0%"></div></div>
+        <div class="sm-val sm-val-v">61% Active</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ USE CASES ═══ -->
+<section id="industries">
+  <div class="section-wrap">
+    <div class="section-tag reveal">// 05 — Industries</div>
+    <h2 class="section-h reveal">Where <span>CORDYX Thinks</span></h2>
+    <p class="section-sub reveal">Four industries. One nervous system. Autonomous intelligence woven into the infrastructure that runs the modern world.</p>
+    <div class="uc-grid">
+
+      <div class="uc-card reveal">
+        <div class="uc-ind">// Heavy Industry & Manufacturing</div>
+        <div class="uc-name">Predictive Plant Intelligence</div>
+        <div class="uc-desc">CORDYX wraps industrial plants in a dense sensor nervous system — monitoring 10,000+ parameters simultaneously across rotating machinery, thermal systems, and structural components. When the AI detects a failure signature — abnormal vibration harmonics, thermal drift patterns, acoustic anomalies — it responds autonomously before humans can observe. Plants run harder, longer, and safer with zero unplanned downtime.</div>
+        <div class="uc-stats">
+          <div><div class="uc-s-val">96%</div><div class="uc-s-lbl">Downtime Eliminated</div></div>
+          <div><div class="uc-s-val">$2.1M</div><div class="uc-s-lbl">Avg Annual Saving / Plant</div></div>
+          <div><div class="uc-s-val">40min</div><div class="uc-s-lbl">Avg Advance Warning</div></div>
+        </div>
+      </div>
+
+      <div class="uc-card reveal reveal-delay-1">
+        <div class="uc-ind">// Smart Cities & Urban Systems</div>
+        <div class="uc-name">Urban Cognitive Layer</div>
+        <div class="uc-desc">City infrastructure becomes sentient. Traffic flows self-optimize based on real-time crowd density and event data. Power grids balance load autonomously, predicting demand spikes. Emergency services route via live acoustic and visual sensor feeds. CORDYX turns an entire city into a living organism — one that breathes, adapts, heals, and optimizes without central command or human decision loops.</div>
+        <div class="uc-stats">
+          <div><div class="uc-s-val">41%</div><div class="uc-s-lbl">Energy Reduction</div></div>
+          <div><div class="uc-s-val">3.8×</div><div class="uc-s-lbl">Emergency Response Speed</div></div>
+          <div><div class="uc-s-val">28%</div><div class="uc-s-lbl">Traffic Flow Improvement</div></div>
+        </div>
+      </div>
+
+      <div class="uc-card reveal reveal-delay-2">
+        <div class="uc-ind">// Energy & Utilities</div>
+        <div class="uc-name">Self-Healing Grid Intelligence</div>
+        <div class="uc-desc">Power grids, gas pipelines, and water systems operate as living CORDYX networks. Sensors detect micro-leaks, voltage anomalies, pressure irregularities, and structural stress seconds after formation — orders of magnitude before conventional monitoring. The AI autonomously reroutes flows, compensates for losses, and triggers localized shutdowns. Your grid thinks, heals, and adapts without a single operator command.</div>
+        <div class="uc-stats">
+          <div><div class="uc-s-val">99.97%</div><div class="uc-s-lbl">Grid Uptime</div></div>
+          <div><div class="uc-s-val">78%</div><div class="uc-s-lbl">Faster Fault Detection</div></div>
+          <div><div class="uc-s-val">$4.8M</div><div class="uc-s-lbl">Avg Outage Cost Avoided</div></div>
+        </div>
+      </div>
+
+      <div class="uc-card reveal reveal-delay-3">
+        <div class="uc-ind">// Defence & Critical Security</div>
+        <div class="uc-name">Perimeter Intelligence Network</div>
+        <div class="uc-desc">Sensor meshes transform perimeters into nervous systems that feel every intrusion attempt. Acoustic arrays, thermal imaging, seismic sensors, and radar feeds fuse into a single coherent intelligence picture in real time. The CORDYX AI distinguishes genuine threats from environmental noise with 99.3% accuracy — autonomous response fires in under 200ms. Before human operators process the alert, the system has already acted.</div>
+        <div class="uc-stats">
+          <div><div class="uc-s-val">99.3%</div><div class="uc-s-lbl">Threat Accuracy</div></div>
+          <div><div class="uc-s-val">&lt;200ms</div><div class="uc-s-lbl">Autonomous Response</div></div>
+          <div><div class="uc-s-val">0.02%</div><div class="uc-s-lbl">False Positive Rate</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TECH SPECS ═══ -->
+<section class="specs-section">
+  <div class="section-wrap">
+    <div class="section-tag reveal">// 06 — Technical Specifications</div>
+    <h2 class="section-h reveal">Built for <span>Enterprise Scale</span></h2>
+    <div class="specs-grid">
+      <div class="spec-item reveal"><div class="spec-cat">Latency</div><div class="spec-name">Edge Response Time</div><div class="spec-val">&lt;2ms end-to-end at the edge node</div></div>
+      <div class="spec-item reveal reveal-delay-1"><div class="spec-cat">Scale</div><div class="spec-name">Node Capacity</div><div class="spec-val">Up to 10M concurrent sensor nodes per deployment</div></div>
+      <div class="spec-item reveal reveal-delay-2"><div class="spec-cat">Security</div><div class="spec-name">Encryption Standard</div><div class="spec-val">AES-256 + post-quantum lattice layer</div></div>
+      <div class="spec-item reveal"><div class="spec-cat">AI Model</div><div class="spec-name">Inference Architecture</div><div class="spec-val">Distributed transformer with edge-quantized replicas</div></div>
+      <div class="spec-item reveal reveal-delay-1"><div class="spec-cat">Uptime</div><div class="spec-name">Platform SLA</div><div class="spec-val">99.999% guaranteed — five nines</div></div>
+      <div class="spec-item reveal reveal-delay-2"><div class="spec-cat">Deployment</div><div class="spec-name">Time to Live</div><div class="spec-val">Full enterprise deployment in under 6 weeks</div></div>
+      <div class="spec-item reveal"><div class="spec-cat">Compliance</div><div class="spec-name">Certifications</div><div class="spec-val">SOC 2 Type II, ISO 27001, IEC 62443, NIST CSF</div></div>
+      <div class="spec-item reveal reveal-delay-1"><div class="spec-cat">Throughput</div><div class="spec-name">Signal Processing</div><div class="spec-val">3.2M signals/second per cluster node</div></div>
+      <div class="spec-item reveal reveal-delay-2"><div class="spec-cat">Integration</div><div class="spec-name">Protocol Support</div><div class="spec-val">MQTT, OPC-UA, Modbus, REST, gRPC, custom SDKs</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MANIFESTO ═══ -->
+<section class="manifesto">
+  <div class="m-line reveal">THE WORLD</div>
+  <div class="m-line m-accent reveal">IS AWAKENING</div>
+  <div class="m-line reveal">EVERY SENSOR</div>
+  <div class="m-line m-accent reveal">A SYNAPSE</div>
+  <div class="m-line reveal">EVERY SIGNAL</div>
+  <div class="m-line m-accent reveal">A THOUGHT</div>
+  <div class="m-line reveal">ONE BRAIN</div>
+  <div class="m-line m-accent reveal">INFINITE REACH</div>
+</section>
+
+<!-- ═══ CTA ═══ -->
+<section class="cta-section" id="access">
+  <div class="cta-inner">
+    <div class="reveal">
+      <div class="section-tag">// Ready to connect your infrastructure</div>
+      <h2 class="cta-h">Request <span>Neural Access</span></h2>
+      <p class="cta-desc">CORDYX deploys in weeks, not years. We work exclusively with enterprise and government partners on critical infrastructure, smart city platforms, energy networks, and defence systems. Engagements begin with a 30-day supervised pilot.</p>
+      <div class="cta-btns">
+        <button class="btn btn-primary">Initialize Connection →</button>
+        <button class="btn btn-v">Download Architecture PDF</button>
+      </div>
+      <p style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:rgba(232,240,248,.15);margin-top:1.8rem;">ENTERPRISE ONLY // NDA REQUIRED // PILOT SLOTS LIMITED</p>
+    </div>
+    <div class="reveal reveal-delay-1">
+      <div class="terminal">
+        <div class="term-bar"><div class="term-dot term-dot-r"></div><div class="term-dot term-dot-y"></div><div class="term-dot term-dot-g"></div></div>
+        <div class="term-line term-comment">// CORDYX GATEWAY — SECURE CHANNEL v4.2</div>
+        <div class="term-line dim">&nbsp;</div>
+        <div class="term-line"><span style="color:rgba(0,245,255,.5);">$</span> <span class="term-active">cordyx</span>.connect(<span class="term-string">'your-infrastructure'</span>)</div>
+        <div class="term-line dim">&nbsp;</div>
+        <div class="term-line term-comment">// Authenticating neural handshake...</div>
+        <div class="term-line" style="color:rgba(60,220,80,.7);">✓ Signal fabric initialized</div>
+        <div class="term-line" style="color:rgba(60,220,80,.7);">✓ Edge nodes discovered: <span class="term-number">12,847</span></div>
+        <div class="term-line" style="color:rgba(60,220,80,.7);">✓ AI Core online — latency: <span class="term-number">1.4ms</span></div>
+        <div class="term-line dim">&nbsp;</div>
+        <div class="term-line"><span style="color:rgba(0,245,255,.5);">$</span> <span class="term-active">_</span><span class="term-cursor">▋</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="foot-logo">CORDYX</div>
+  <div class="foot-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Security</a>
+    <a href="#">Careers</a>
+    <a href="#">Press</a>
+  </div>
+  <div class="foot-copy">© 2025 CORDYX SYSTEMS INC. // ALL SYSTEMS OPERATIONAL</div>
+</footer>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ── CURSOR ── */
+const cur = document.getElementById('cur');
+const cur2 = document.getElementById('cur2');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top = e.clientY + 'px';
+  cur2.style.left = e.clientX + 'px';
+  cur2.style.top = e.clientY + 'px';
+});
+document.querySelectorAll('button, a, .brain-feat, .uc-card, .nerve-card, .m-line, .spec-item').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+});
+
+/* ── COUNTERS ── */
+function animCount(id, target, delay) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  setTimeout(() => {
+    let start = null;
+    const step = ts => {
+      if (!start) start = ts;
+      const p = Math.min((ts - start) / 2400, 1);
+      const e = p < 0.5 ? 2 * p * p : (4 - 2 * p) * p - 1;
+      const v = Math.floor(e * target);
+      el.textContent = v >= 1000 ? v.toLocaleString() : v;
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = target >= 1000 ? target.toLocaleString() : target;
+    };
+    requestAnimationFrame(step);
+  }, delay);
+}
+animCount('c1', 847200, 2400);
+animCount('c2', 3200000, 2400);
+animCount('c3', 128000000, 2400);
+animCount('c4', 2400000, 2400);
+
+/* ── SCROLL REVEAL ── */
+const reveals = document.querySelectorAll('.reveal');
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.12 });
+reveals.forEach(r => revealObs.observe(r));
+
+/* ── STREAM BARS ── */
+const barObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const targets = [['sb1',87],['sb2',94],['sb3',72],['sb4',61]];
+      targets.forEach(([id, pct], i) => {
+        setTimeout(() => {
+          const el = document.getElementById(id);
+          if (el) el.style.transition = 'width 1.2s ease';
+          if (el) el.style.width = pct + '%';
+        }, i * 150);
+      });
+      barObs.disconnect();
+    }
+  });
+}, { threshold: 0.3 });
+const sb = document.getElementById('sb1');
+if (sb) barObs.observe(sb.closest('.section-wrap') || sb);
+
+/* ── BG NEURAL CANVAS ── */
+(function () {
+  const cv = document.getElementById('bg-canvas');
+  const cx = cv.getContext('2d');
+  let W, H, mouse = { x: null, y: null };
+  const nodes = [], N = 75, MX = 175;
+
+  function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', () => { resize(); buildNodes(); });
+  document.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+  class BgNode {
+    constructor() {
+      this.x = Math.random() * W; this.y = Math.random() * H;
+      this.bx = this.x; this.by = this.y;
+      this.vx = (Math.random() - 0.5) * 0.28; this.vy = (Math.random() - 0.5) * 0.28;
+      this.r = Math.random() * 1.8 + 0.4;
+      this.pulse = Math.random() * Math.PI * 2; this.ps = 0.006 + Math.random() * 0.018;
+      this.hub = Math.random() > 0.82;
+      if (this.hub) this.r *= 2.8;
+    }
+    update() {
+      this.pulse += this.ps;
+      if (mouse.x) {
+        const dx = this.x - mouse.x, dy = this.y - mouse.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 150) { const f = (150 - d) / 150 * 0.38; this.vx += dx / d * f * 0.04; this.vy += dy / d * f * 0.04; }
+      }
+      this.vx += (this.bx - this.x) * 0.00035; this.vy += (this.by - this.y) * 0.00035;
+      this.vx *= 0.975; this.vy *= 0.975;
+      this.x += this.vx; this.y += this.vy;
+      this.x = Math.max(0, Math.min(W, this.x)); this.y = Math.max(0, Math.min(H, this.y));
+      this.cr = this.r * (1 + Math.sin(this.pulse) * 0.3);
+    }
+    draw() {
+      const a = 0.45 + Math.sin(this.pulse) * 0.4;
+      if (this.hub) {
+        const g = cx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.cr * 5.5);
+        g.addColorStop(0, 'rgba(0,245,255,0.14)'); g.addColorStop(1, 'transparent');
+        cx.beginPath(); cx.arc(this.x, this.y, this.cr * 5.5, 0, Math.PI * 2);
+        cx.fillStyle = g; cx.fill();
+      }
+      cx.beginPath(); cx.arc(this.x, this.y, this.cr, 0, Math.PI * 2);
+      cx.fillStyle = this.hub ? `rgba(0,245,255,${a})` : `rgba(180,155,255,${a * 0.6})`;
+      cx.fill();
+    }
+  }
+
+  const particles = [];
+  class Particle {
+    constructor(ax, ay, bx, by) {
+      this.ax = ax; this.ay = ay; this.bx = bx; this.by = by;
+      this.p = 0; this.spd = 0.004 + Math.random() * 0.009;
+      this.sz = 0.8 + Math.random(); this.col = Math.random() > 0.5 ? '0,245,255' : '123,47,255';
+    }
+    update() { this.p += this.spd; return this.p < 1; }
+    draw() {
+      const t = this.p;
+      const x = this.ax + (this.bx - this.ax) * t, y = this.ay + (this.by - this.ay) * t;
+      cx.beginPath(); cx.arc(x, y, this.sz, 0, Math.PI * 2);
+      cx.fillStyle = `rgba(${this.col},${0.9 - t * 0.75})`; cx.fill();
+    }
+  }
+
+  function buildNodes() { nodes.length = 0; for (let i = 0; i < N; i++) nodes.push(new BgNode()); }
+  buildNodes();
+
+  (function loop() {
+    requestAnimationFrame(loop);
+    cx.fillStyle = 'rgba(2,5,8,0.16)'; cx.fillRect(0, 0, W, H);
+    const sc = Math.min(window.scrollY / (document.body.scrollHeight - H), 1);
+    for (let i = 0; i < nodes.length; i++) {
+      nodes[i].update();
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        const mxD = MX * (1 + sc * 0.3);
+        if (d < mxD) {
+          const a = (1 - d / mxD) * 0.28;
+          const g = cx.createLinearGradient(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+          g.addColorStop(0, `rgba(0,245,255,${a})`); g.addColorStop(1, `rgba(123,47,255,${a})`);
+          cx.beginPath(); cx.moveTo(nodes[i].x, nodes[i].y); cx.lineTo(nodes[j].x, nodes[j].y);
+          cx.strokeStyle = g; cx.lineWidth = 0.4; cx.stroke();
+        }
+      }
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      if (!particles[i].update()) particles.splice(i, 1); else particles[i].draw();
+    }
+    nodes.forEach(n => n.draw());
+    if (Math.random() < 0.12) {
+      const a = nodes[Math.floor(Math.random() * nodes.length)];
+      const b = nodes[Math.floor(Math.random() * nodes.length)];
+      if (a !== b) { const dx = a.x - b.x, dy = a.y - b.y; if (Math.sqrt(dx * dx + dy * dy) < MX) particles.push(new Particle(a.x, a.y, b.x, b.y)); }
+    }
+  })();
+})();
+
+/* ── NERVE CARD CANVASES ── */
+function makeNerveCanvas(id, col1, col2) {
+  const cv = document.getElementById(id);
+  if (!cv) return;
+  const cx = cv.getContext('2d');
+  cv.width = cv.offsetWidth || 380; cv.height = 120;
+  const W = cv.width, H = cv.height;
+  const pts = Array.from({ length: 18 }, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+    r: Math.random() * 1.8 + 0.5, p: Math.random() * Math.PI * 2, ps: 0.01 + Math.random() * 0.02
+  }));
+  let t = 0;
+  (function loop() {
+    requestAnimationFrame(loop); t += 0.025;
+    cx.fillStyle = 'rgba(2,5,8,0.22)'; cx.fillRect(0, 0, W, H);
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i]; p.p += p.ps;
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+      for (let j = i + 1; j < pts.length; j++) {
+        const q = pts[j];
+        const dx = p.x - q.x, dy = p.y - q.y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 88) {
+          const a = (1 - d / 88) * 0.55;
+          cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y);
+          cx.strokeStyle = `rgba(${col1},${a * 0.5})`; cx.lineWidth = 0.5; cx.stroke();
+          // traveling pulse
+          const phase = (t * 1.5 + i * 0.4) % 1;
+          const px = p.x + (q.x - p.x) * phase, py = p.y + (q.y - p.y) * phase;
+          cx.beginPath(); cx.arc(px, py, 1.4, 0, Math.PI * 2);
+          cx.fillStyle = `rgba(${col2},${a})`; cx.fill();
+        }
+      }
+      const cr = p.r * (1 + Math.sin(p.p) * 0.4);
+      cx.beginPath(); cx.arc(p.x, p.y, cr, 0, Math.PI * 2);
+      cx.fillStyle = `rgba(${col1},0.75)`; cx.fill();
+    }
+  })();
+}
+
+/* ── STEP ICON CANVASES ── */
+function makeStepIcon(id, type) {
+  const cv = document.getElementById(id);
+  if (!cv) return;
+  const cx = cv.getContext('2d');
+  cv.width = 95; cv.height = 95;
+  let t = 0;
+  (function loop() {
+    requestAnimationFrame(loop); t += 0.03;
+    cx.clearRect(0, 0, 95, 95);
+    // outer ring
+    cx.beginPath(); cx.arc(47, 47, 44, 0, Math.PI * 2);
+    cx.strokeStyle = 'rgba(0,245,255,0.08)'; cx.lineWidth = 0.5; cx.stroke();
+
+    if (type === 'burst') {
+      // sensor burst
+      for (let i = 0; i < 8; i++) {
+        const ang = i / 8 * Math.PI * 2 + t * 0.5;
+        const len = 16 + Math.sin(t * 2 + i * 0.8) * 7;
+        cx.beginPath(); cx.moveTo(47, 47); cx.lineTo(47 + Math.cos(ang) * len, 47 + Math.sin(ang) * len);
+        cx.strokeStyle = `rgba(0,245,255,${0.35 + Math.sin(t + i) * 0.2})`; cx.lineWidth = 1; cx.stroke();
+        cx.beginPath(); cx.arc(47 + Math.cos(ang) * len, 47 + Math.sin(ang) * len, 1.8, 0, Math.PI * 2);
+        cx.fillStyle = 'rgba(0,245,255,0.8)'; cx.fill();
+      }
+      // center core
+      const cg = cx.createRadialGradient(47, 47, 0, 47, 47, 7 + Math.sin(t * 3) * 2);
+      cg.addColorStop(0, 'rgba(0,245,255,1)'); cg.addColorStop(1, 'rgba(0,245,255,0)');
+      cx.fillStyle = cg; cx.beginPath(); cx.arc(47, 47, 7 + Math.sin(t * 3) * 2, 0, Math.PI * 2); cx.fill();
+    }
+    if (type === 'wave') {
+      // sine wave signal
+      cx.beginPath();
+      for (let x = 0; x <= 80; x += 2) {
+        const y = 47 + Math.sin((x / 80) * Math.PI * 3.5 + t * 3) * 16;
+        x === 0 ? cx.moveTo(x + 7, y) : cx.lineTo(x + 7, y);
+      }
+      cx.strokeStyle = `rgba(0,245,255,${0.7 + Math.sin(t) * 0.2})`; cx.lineWidth = 1.5; cx.stroke();
+      // traveling dot
+      const tx = ((t * 0.4) % 1) * 80;
+      const ty = 47 + Math.sin((tx / 80) * Math.PI * 3.5 + t * 3) * 16;
+      cx.beginPath(); cx.arc(tx + 7, ty, 3.5, 0, Math.PI * 2);
+      cx.fillStyle = 'rgba(0,245,255,1)'; cx.fill();
+      const wg = cx.createRadialGradient(tx + 7, ty, 0, tx + 7, ty, 10);
+      wg.addColorStop(0, 'rgba(0,245,255,0.3)'); wg.addColorStop(1, 'transparent');
+      cx.fillStyle = wg; cx.beginPath(); cx.arc(tx + 7, ty, 10, 0, Math.PI * 2); cx.fill();
+    }
+    if (type === 'brain') {
+      // brain silhouette nodes
+      const bpts = [[32, 26], [47, 24], [60, 30], [64, 44], [58, 58], [47, 62], [34, 58], [24, 44], [26, 32]];
+      cx.beginPath(); bpts.forEach((p, i) => i === 0 ? cx.moveTo(p[0], p[1]) : cx.lineTo(p[0], p[1])); cx.closePath();
+      cx.strokeStyle = `rgba(123,47,255,${0.35 + Math.sin(t) * 0.1})`; cx.lineWidth = 1; cx.stroke();
+      // internal neurons
+      const npts = [[38, 36], [52, 36], [44, 46], [36, 52], [54, 50]];
+      npts.forEach((p, i) => {
+        npts.forEach((q, j) => {
+          if (i >= j) return;
+          cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(q[0], q[1]);
+          cx.strokeStyle = 'rgba(123,47,255,0.2)'; cx.lineWidth = 0.5; cx.stroke();
+          // pulse
+          const ph = (t * 1.2 + i * 0.6) % 1;
+          const px = p[0] + (q[0] - p[0]) * ph, py = p[1] + (q[1] - p[1]) * ph;
+          cx.beginPath(); cx.arc(px, py, 1.2, 0, Math.PI * 2);
+          cx.fillStyle = 'rgba(0,245,255,0.7)'; cx.fill();
+        });
+        const firing = Math.sin(t * 2.5 + i * 1.2) > 0.5;
+        cx.beginPath(); cx.arc(p[0], p[1], firing ? 4 : 2, 0, Math.PI * 2);
+        cx.fillStyle = firing ? 'rgba(123,47,255,1)' : 'rgba(123,47,255,0.4)'; cx.fill();
+        if (firing) {
+          const fg = cx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 12);
+          fg.addColorStop(0, 'rgba(123,47,255,0.4)'); fg.addColorStop(1, 'transparent');
+          cx.fillStyle = fg; cx.beginPath(); cx.arc(p[0], p[1], 12, 0, Math.PI * 2); cx.fill();
+        }
+      });
+    }
+    if (type === 'bolt') {
+      // lightning bolt for action
+      const ox = Math.sin(t * 2.5) * 2;
+      const bolt = [[47 + ox, 18], [39 + ox, 46], [46 + ox, 46], [40 + ox, 76], [58 + ox, 40], [50 + ox, 40]];
+      cx.beginPath(); bolt.forEach((p, i) => i === 0 ? cx.moveTo(p[0], p[1]) : cx.lineTo(p[0], p[1])); cx.closePath();
+      const intensity = 0.7 + Math.sin(t * 4) * 0.25;
+      cx.fillStyle = `rgba(0,245,255,${intensity})`; cx.fill();
+      // outer glow
+      const bg = cx.createRadialGradient(47, 47, 5, 47, 47, 30);
+      bg.addColorStop(0, `rgba(0,245,255,${0.12 + Math.sin(t * 3) * 0.06})`); bg.addColorStop(1, 'transparent');
+      cx.fillStyle = bg; cx.beginPath(); cx.arc(47, 47, 30, 0, Math.PI * 2); cx.fill();
+    }
+  })();
+}
+
+/* ── BRAIN CANVAS ── */
+(function () {
+  const cv = document.getElementById('brain-canvas');
+  if (!cv) return;
+  const cx = cv.getContext('2d');
+  const W = 520, H = 520;
+  cv.width = W; cv.height = H;
+
+  // regions
+  const regions = [
+    { cx: 260, cy: 195, rx: 125, ry: 100, col: '123,47,255', name: 'CORTEX' },
+    { cx: 195, cy: 310, rx: 72, ry: 55, col: '0,245,255', name: 'SENSORY' },
+    { cx: 330, cy: 310, rx: 68, ry: 52, col: '123,47,255', name: 'MOTOR' },
+    { cx: 260, cy: 390, rx: 55, ry: 38, col: '0,200,220', name: 'STEM' },
+  ];
+
+  // neurons
+  const neurons = [];
+  for (let i = 0; i < 70; i++) {
+    const r = regions[Math.floor(Math.random() * regions.length)];
+    neurons.push({
+      x: r.cx + (Math.random() - 0.5) * r.rx * 1.7,
+      y: r.cy + (Math.random() - 0.5) * r.ry * 1.7,
+      region: r, phase: Math.random() * Math.PI * 2, speed: 0.018 + Math.random() * 0.045
+    });
+  }
+
+  // synapses
+  const synapses = [];
+  neurons.forEach((a, i) => {
+    neurons.forEach((b, j) => {
+      if (i >= j) return;
+      const dx = a.x - b.x, dy = a.y - b.y;
+      if (Math.sqrt(dx * dx + dy * dy) < 95 && Math.random() < 0.32)
+        synapses.push({ a, b, pulse: Math.random(), spd: 0.007 + Math.random() * 0.014 });
+    });
+  });
+
+  let t = 0;
+  (function loop() {
+    requestAnimationFrame(loop); t += 0.02;
+    cx.fillStyle = 'rgba(2,5,8,0.22)'; cx.fillRect(0, 0, W, H);
+
+    // ambient glow
+    const ag = cx.createRadialGradient(260, 230, 0, 260, 230, 190);
+    ag.addColorStop(0, 'rgba(123,47,255,0.07)'); ag.addColorStop(1, 'transparent');
+    cx.fillStyle = ag; cx.fillRect(0, 0, W, H);
+
+    // synapses
+    synapses.forEach(s => {
+      s.pulse = (s.pulse + s.spd) % 1;
+      const a = 0.12 + Math.sin(t * 0.8 + s.pulse * Math.PI) * 0.06;
+      cx.beginPath(); cx.moveTo(s.a.x, s.a.y); cx.lineTo(s.b.x, s.b.y);
+      cx.strokeStyle = `rgba(123,47,255,${a})`; cx.lineWidth = 0.4; cx.stroke();
+      // pulse particle
+      const px = s.a.x + (s.b.x - s.a.x) * s.pulse, py = s.a.y + (s.b.y - s.a.y) * s.pulse;
+      cx.beginPath(); cx.arc(px, py, 1.6, 0, Math.PI * 2);
+      cx.fillStyle = `rgba(0,245,255,${0.85 - s.pulse * 0.7})`; cx.fill();
+    });
+
+    // neurons
+    neurons.forEach(n => {
+      n.phase += n.speed;
+      const firing = Math.sin(n.phase) > 0.55;
+      if (firing) {
+        const fg = cx.createRadialGradient(n.x, n.y, 0, n.x, n.y, 16);
+        fg.addColorStop(0, `rgba(${n.region.col},0.4)`); fg.addColorStop(1, 'transparent');
+        cx.fillStyle = fg; cx.beginPath(); cx.arc(n.x, n.y, 16, 0, Math.PI * 2); cx.fill();
+      }
+      cx.beginPath(); cx.arc(n.x, n.y, firing ? 4.5 : 2, 0, Math.PI * 2);
+      cx.fillStyle = `rgba(${n.region.col},${firing ? 1 : 0.3})`; cx.fill();
+    });
+
+    // brain outline rings
+    cx.save(); cx.translate(260, 215); cx.scale(1, 0.78);
+    cx.beginPath(); cx.arc(0, 0, 135, 0, Math.PI * 2);
+    cx.strokeStyle = `rgba(123,47,255,${0.1 + Math.sin(t * 0.7) * 0.04})`; cx.lineWidth = 1; cx.stroke();
+    cx.beginPath(); cx.arc(0, 0, 165, 0, Math.PI * 2);
+    cx.strokeStyle = `rgba(0,245,255,${0.04 + Math.sin(t * 0.5) * 0.02})`; cx.lineWidth = 0.5; cx.stroke();
+    cx.restore();
+
+    // region labels
+    cx.font = '9px Share Tech Mono, monospace'; cx.textAlign = 'center';
+    regions.forEach(r => {
+      cx.fillStyle = `rgba(${r.col},0.45)`;
+      cx.fillText(r.name, r.cx, r.cy + r.ry + 16);
+    });
+  })();
+})();
+
+/* ── STREAM CANVAS ── */
+(function () {
+  const cv = document.getElementById('stream-canvas');
+  if (!cv) return;
+  const cx = cv.getContext('2d');
+  function sizeIt() { cv.width = cv.offsetWidth || window.innerWidth - 128; cv.height = 200; }
+  sizeIt(); window.addEventListener('resize', sizeIt);
+  const COLS = ['0,245,255', '123,47,255', '0,210,210', '100,80,255'];
+  const streams = COLS.map((col, i) => ({ col, offset: Math.random() * 80, speed: 0.38 + i * 0.14 }));
+  let t = 0;
+  (function loop() {
+    requestAnimationFrame(loop); t += 0.04;
+    const W = cv.width, H = cv.height;
+    cx.fillStyle = 'rgba(2,5,8,0.28)'; cx.fillRect(0, 0, W, H);
+    // grid
+    for (let x = 0; x < W; x += 70) { cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, H); cx.strokeStyle = 'rgba(0,245,255,0.03)'; cx.lineWidth = 0.5; cx.stroke(); }
+    for (let y = 0; y < H; y += 30) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.strokeStyle = 'rgba(0,245,255,0.025)'; cx.lineWidth = 0.5; cx.stroke(); }
+    streams.forEach((s, si) => {
+      s.offset += s.speed;
+      const baseY = 42 + si * 38;
+      const pts = [];
+      for (let x = 0; x <= W; x += 3) {
+        const y = baseY + Math.sin((x + s.offset) * 0.038) * (9 + si * 4) + Math.sin((x + s.offset) * 0.07 + si * 1.5) * (4 + si * 2);
+        pts.push({ x, y });
+      }
+      // fill under
+      cx.beginPath(); pts.forEach((p, i) => i === 0 ? cx.moveTo(p.x, p.y) : cx.lineTo(p.x, p.y));
+      cx.lineTo(W, H); cx.lineTo(0, H); cx.closePath();
+      const gfill = cx.createLinearGradient(0, 0, 0, H);
+      gfill.addColorStop(0, `rgba(${s.col},0.055)`); gfill.addColorStop(1, 'transparent');
+      cx.fillStyle = gfill; cx.fill();
+      // line
+      cx.beginPath(); pts.forEach((p, i) => i === 0 ? cx.moveTo(p.x, p.y) : cx.lineTo(p.x, p.y));
+      cx.strokeStyle = `rgba(${s.col},${0.55 + Math.sin(t * 1.2 + si) * 0.15})`; cx.lineWidth = 1.2; cx.stroke();
+      // moving signal dot
+      const idx = Math.floor(((t * s.speed * 6) % pts.length));
+      if (pts[idx]) {
+        const dot = pts[idx];
+        const dg = cx.createRadialGradient(dot.x, dot.y, 0, dot.x, dot.y, 12);
+        dg.addColorStop(0, `rgba(${s.col},0.45)`); dg.addColorStop(1, 'transparent');
+        cx.fillStyle = dg; cx.beginPath(); cx.arc(dot.x, dot.y, 12, 0, Math.PI * 2); cx.fill();
+        cx.beginPath(); cx.arc(dot.x, dot.y, 3, 0, Math.PI * 2);
+        cx.fillStyle = `rgba(${s.col},1)`; cx.fill();
+      }
+    });
+    // channel labels
+    const labels = ['THERMAL', 'PRESSURE', 'VISION', 'ACOUSTIC'];
+    labels.forEach((lbl, i) => {
+      cx.font = '9px Share Tech Mono, monospace'; cx.textAlign = 'left';
+      cx.fillStyle = `rgba(${COLS[i]},0.38)`;
+      cx.fillText(lbl, 10, 38 + i * 38);
+    });
+  })();
+})();
+
+/* ── INIT CARD CANVASES ── */
+function initCanvases() {
+  makeNerveCanvas('nc1', '0,245,255', '0,245,255');
+  makeNerveCanvas('nc2', '123,47,255', '200,160,255');
+  makeNerveCanvas('nc3', '0,245,255', '123,47,255');
+  makeStepIcon('si1', 'burst');
+  makeStepIcon('si2', 'wave');
+  makeStepIcon('si3', 'brain');
+  makeStepIcon('si4', 'bolt');
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initCanvases);
+} else {
+  initCanvases();
+}
+
+</script>
+</body>
+</html>
